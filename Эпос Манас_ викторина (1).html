@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Эпос Манас: викторина</title>
+<meta name="claude:search" content="Викторина по кыргызскому эпосу «Манас». Три раунда по пять вопросов, три жизни на всю игру, за сложные вопросы выдаются награды: меч, доспех и конь. Тёмное оформление, варианты ответов в виде крупных кнопок. Похожа на игру «Кто хочет стать миллионером».">
+<style>
+:root{--bg:#f3f1f8;--card:#e3e0f0;--card-h:#d4d0e8;--text:#1c1b2e;--dim:#6b6985;--gold:#8a6500;--red:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#19192d;--card:#323259;--card-h:#46467a;--text:#f0f0f5;--dim:#9696aa;--gold:#ffd700;--red:#ff6464}}
+:root[data-theme="dark"]{--bg:#19192d;--card:#323259;--card-h:#46467a;--text:#f0f0f5;--dim:#9696aa;--gold:#ffd700;--red:#ff6464}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:640px;padding:20px 16px;display:flex;flex-direction:column;min-height:100vh}
+.info{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;cursor:pointer;user-select:none}
+.info h1{font-size:2.2rem;margin:0 0 10px}
+.info p{margin:0;font-size:1.1rem}
+.hint{color:var(--dim);font-size:1rem;margin-top:30px!important}
+.top{color:var(--red);font-size:1rem;margin-bottom:4px}
+.rew{color:var(--gold);font-size:1rem;margin-bottom:10px}
+.hard{color:var(--gold);text-align:center;margin:8px 0}
+.q{font-size:1.4rem;line-height:1.35;text-align:center;margin:18px 0 26px}
+.opts{display:flex;flex-direction:column;gap:12px}
+button{font:inherit;font-size:1.1rem;text-align:left;color:var(--text);background:var(--card);border:0;border-radius:10px;padding:16px;cursor:pointer}
+button:hover{background:var(--card-h)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var ROUNDS=3,LEVELS=5,LIVES=3;
+var REWARDS=["Меч Манаса","Доспех Манаса","Конь Манаса Аккула"];
+var NORMAL=[
+["Кто главный герой эпоса «Манас»?",["Манас","Семетей","Бакай","Алмамбет"],0],
+["Как называется сын Манаса?",["Семетей","Сейтек","Чубак","Кошой"],0],
+["Как звали жену Манаса?",["Каныкей","Айчурок","Бермет","Сарыал"],0],
+["Кто был мудрым советником Манаса?",["Бакай","Чубак","Кошой","Урбю"],0],
+["Как называли сказителей, исполняющих эпос?",["Манасчы","Акын","Комузчу","Жомокчу"],0],
+["Как звали отца Манаса?",["Жакып","Бакай","Алооке","Кара-Хан"],0],
+["Как звали верного соратника Манаса, великого воина и стратега?",["Алмамбет","Серек","Кюлчоро","Койгелды"],0],
+["Сколько всего главных частей в трилогии эпоса?",["Три","Две","Пять","Семь"],0],
+["Как называется вторая часть трилогии, посвящённая сыну Манаса?",["Семетей","Сейтек","Манас-2","Бакай"],0],
+["Как называется третья часть трилогии?",["Сейтек","Семетей","Чубак","Кошой"],0],
+["Что делал Манас в эпосе для своего народа?",["Объединял кыргызские племена","Торговал шёлком","Строил города","Изучал звёзды"],0],
+["Какой музыкальный инструмент часто связывают с кыргызской традицией?",["Комуз","Скрипка","Арфа","Лютня"],0],
+["Как называется кыргызское жилище, в котором жили герои эпоса?",["Юрта","Изба","Чум","Хижина"],0],
+["Что в эпосе символизирует Манас для народа?",["Защитника и объединителя","Торговца","Путешественника","Учёного"],0],
+["Кто в эпосе враги кыргызов, с которыми воюет Манас?",["Калмаки и китайцы","Викинги","Римляне","Греки"],0],
+["Как называют великий поход Манаса?",["Великий поход","Малая прогулка","Торговый караван","Паломничество"],0],
+["Как называют Манаса в народе, подчёркивая его силу?",["Богатырь","Купец","Мудрец","Лекарь"],0],
+["Что принято делать манасчы перед исполнением эпоса по традиции?",["Исполнять его с почтением, наизусть","Читать по книге","Петь только шёпотом","Молчать"],0],
+["Какой статус имеет эпос «Манас» в 2013 году по версии ЮНЕСКО?",["Нематериальное культурное наследие","Природный памятник","Музей","Заповедник"],0],
+["Где проходят главные события эпоса?",["Центральная Азия","Западная Европа","Южная Америка","Африка"],0],
+["Как называют сборники и сказания о подвигах героев у кыргызов?",["Эпос","Роман","Газета","Комедия"],0],
+["Как называется кыргызская национальная шапка?",["Калпак","Ушанка","Фуражка","Берет"],0],
+["Как называется международный аэропорт Бишкека?",["Манас","Ала-Тоо","Иссык-Куль","Тянь-Шань"],0],
+["Кем в эпосе является Бакай по отношению к Манасу?",["Мудрый советник","Враг","Слуга","Купец"],0]
+];
+var HARD=[
+["Как называется волшебный конь Манаса?",["Аккула","Тайбуурул","Сарала","Бозайгыр"],0],
+["Как называется меч Манаса, с которым он ходил в бой?",["Акчоро","Чорлук","Алмаз","Курман"],0],
+["В каком году эпос «Манас» отметил тысячелетие по решению ЮНЕСКО и Кыргызстана?",["1995","1985","2005","1975"],0],
+["Как называется доспех Манаса?",["Ак-калпак (броня)","Железный щит","Кольчуга Зулькарнайна","Панцирь Бакая"],0],
+["Как звали коня Алмамбета?",["Чалкуйрук","Аккула","Тайторуу","Кер-Тору"],0],
+["Кто из сказителей известен как самый выдающийся манасчы XX века?",["Саякбай Каралаев","Сагымбай Орозбаков","Тоголок Молдо","Алыкул Осмонов"],0]
+];
+
+var app=document.getElementById("app");
+var mode="",onNext=null,curCorrect=-1;
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function newGame(){
+  var n=shuffle(NORMAL).slice(0,12),h=shuffle(HARD).slice(0,3),plan=[];
+  for(var r=0;r<ROUNDS;r++)plan.push(n.slice(r*4,r*4+4).concat([h[r]]));
+  return plan;
+}
+function shuffleQ(q){
+  var pairs=shuffle(q[1].map(function(t,i){return [i,t]}));
+  var c=0;pairs.forEach(function(p,i){if(p[0]===q[2])c=i});
+  return [q[0],pairs.map(function(p){return p[1]}),c];
+}
+
+function infoScreen(title,lines,color,next){
+  mode="info";onNext=next;
+  app.innerHTML='<div class="info"><h1 style="color:'+(color||"var(--gold)")+'">'+title+'</h1>'+
+    lines.map(function(l){return "<p>"+l+"</p>"}).join("")+
+    '<p class="hint">Нажми, чтобы продолжить</p></div>';
+}
+app.addEventListener("click",function(e){
+  if(mode==="info"&&onNext){var f=onNext;onNext=null;f()}
+});
+document.addEventListener("keydown",function(e){
+  if(mode==="info"&&onNext){var f=onNext;onNext=null;f();return}
+  if(mode==="q"&&e.key>="1"&&e.key<="4")answer(+e.key-1);
+});
+
+var G;
+function questionScreen(q,r,lv){
+  mode="q";curCorrect=q[2];
+  var h='<div class="top">Раунд '+r+' &nbsp; Уровень '+lv+' &nbsp; Жизни: '+G.lives+'</div>';
+  if(G.rewards.length)h+='<div class="rew">Награды: '+G.rewards.join(", ")+'</div>';
+  if(lv===LEVELS)h+='<div class="hard">СЛОЖНЫЙ ВОПРОС! Награда ждёт тебя</div>';
+  h+='<div class="q">'+q[0]+'</div><div class="opts">';
+  q[1].forEach(function(o,i){h+='<button data-i="'+i+'">'+(i+1)+'. '+o+'</button>'});
+  app.innerHTML=h+'</div>';
+}
+app.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("button[data-i]");
+  if(b&&mode==="q")answer(+b.getAttribute("data-i"));
+});
+
+function answer(i){
+  if(mode!=="q")return;
+  mode="";
+  var ok=(i===curCorrect),r=G.r,lv=G.lv;
+  if(ok){
+    if(lv===LEVELS){
+      var rw=REWARDS[r-1];G.rewards.push(rw);
+      infoScreen("Невероятно!",["Ты получаешь: "+rw],null,advance);
+    }else infoScreen("Верно!",[],null,advance);
+  }else{
+    G.lives--;
+    if(G.lives===0){lose();return}
+    infoScreen("Неверно",["Осталось жизней: "+G.lives],"var(--red)",advance);
+  }
+}
+function advance(){
+  if(G.lv===LEVELS){
+    var done=G.r;
+    if(done===ROUNDS){win();return}
+    infoScreen("Раунд "+done+" пройден!",[],null,function(){G.r++;G.lv=1;ask()});
+    return;
+  }
+  G.lv++;ask();
+}
+function ask(){questionScreen(shuffleQ(G.plan[G.r-1][G.lv-1]),G.r,G.lv)}
+function startGame(){G={plan:newGame(),lives:LIVES,rewards:[],r:1,lv:1};ask()}
+function win(){infoScreen("Победа!",["Ты настоящий знаток эпоса Манас!"],null,startGame)}
+function lose(){infoScreen("Поражение",["Жизни кончились. Вопросы будут другими."],"var(--red)",startGame)}
+
+infoScreen("Эпос Манас",["Ответь на вопросы о великом эпосе.","У тебя три жизни на всю игру."],null,startGame);
+</script>
+</body>
+</html>
